@@ -29,6 +29,10 @@
               <u-icon class="method_icon" name="weixin-circle-fill" color="#00c98b" size="80"></u-icon>
               <span class="method_name">微信</span>
             </div>
+            <div v-if="item == 'STRIPE'">
+              <span class="stripe_icon">VISA</span>
+              <span class="method_name">银行卡 / PromptPay</span>
+            </div>
             <div v-if="item == 'WALLET'">
               <u-icon class="method_icon" name="red-packet-fill" color="#dd6161" size="80"></u-icon>
               <span class="method_name">余额支付(当前余额：{{ unitPrice(walletValue, undefined, 'before') }}.<span style="font-size: 24rpx">{{ unitPrice(walletValue, undefined, 'after') }}</span>)</span>
@@ -154,23 +158,27 @@
 					const result = await API_Trade.getCashierData(parms);
 					console.log('收银台数据:', result);
 					this.cashierParams = result;
-					
-					// #ifdef MP-WEIXIN
-					this.payList = result.support.filter((item) => item != "ALIPAY");
-					// #endif
+					this.payList = result.support || [];
 
 					if (this.routerVal.recharge_sn) {
-						this.payList = result.support.filter((item) => item != "WALLET");
-					} else {
-						this.payList = result.support;
+						this.payList = this.payList.filter((item) => item != "WALLET");
 					}
+
+					// Stripe Checkout is currently implemented for browser H5 only.
+					// #ifdef APP-PLUS
+					this.payList = this.payList.filter((item) => item != "STRIPE");
+					// #endif
+
+					// #ifdef MP-WEIXIN
+					this.payList = this.payList.filter((item) => item != "ALIPAY" && item != "STRIPE");
+					// #endif
 					
 					// #ifdef H5
 					var ua = window.navigator.userAgent.toLowerCase();
 					if (ua.match(/MicroMessenger/i) == 'micromessenger') {
-						this.payList = result.support.filter((item) => item != "ALIPAY");
+						this.payList = this.payList.filter((item) => item != "ALIPAY");
 						if (this.orderType == "RECHARGE") {
-							this.payList = result.support.filter((item) => item == "WECHAT");
+							this.payList = this.payList.filter((item) => item == "WECHAT");
 						}
 					}
 					// #endif
@@ -317,6 +325,22 @@
 							});
 							return;
 						}
+					}
+
+					if (paymentMethod === "STRIPE") {
+						const stripeResult = response && response.result ? response.result : response;
+						const paymentUrl = stripeResult && stripeResult.paymentUrl;
+						uni.hideLoading();
+						if (!this.isTrustedStripeCheckoutUrl(paymentUrl)) {
+							uni.showToast({
+								title: 'Stripe 支付地址无效，请稍后重试',
+								icon: 'none',
+								duration: 2500
+							});
+							return;
+						}
+						window.location.assign(paymentUrl);
+						return;
 					}
 					
 					// 如果是支付宝支付，检查原始响应（成功的情况下）
@@ -568,11 +592,35 @@
 					return false;
 				}
 			},
+			isTrustedStripeCheckoutUrl(value) {
+				if (typeof value !== 'string') return false;
+				try {
+					const url = new URL(value);
+					return url.protocol === 'https:' &&
+						(url.hostname === 'checkout.stripe.com' || url.hostname.endsWith('.checkout.stripe.com'));
+				} catch (e) {
+					return false;
+				}
+			},
 		},
 	};
 </script>
 <style scoped lang="scss">
 .method_icon {
+  vertical-align: middle;
+}
+
+.stripe_icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 80rpx;
+  height: 52rpx;
+  border-radius: 8rpx;
+  background: #635bff;
+  color: #fff;
+  font-size: 22rpx;
+  font-weight: 700;
   vertical-align: middle;
 }
 
