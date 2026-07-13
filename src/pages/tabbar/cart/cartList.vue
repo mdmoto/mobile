@@ -773,9 +773,7 @@ page {
 .box6 {
   justify-content: space-between;
   position: fixed;
-  // #ifdef APP-PLUS || MP-WEIXIN
   bottom: 0;
-  // #endif
   // #ifdef H5
   bottom: var(--window-bottom);
   // #endif
@@ -787,9 +785,11 @@ page {
   overflow: visible;
   align-items: center;
   width: 100%;
-  background: rgba(255, 255, 255, 1);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
   color: #333;
   z-index: 999;
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.05);
   > .navL {
     padding: 0 32rpx;
     display: flex;

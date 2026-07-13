@@ -160,19 +160,23 @@ http.interceptors.response.use(
 				//调用刷新token的接口
 				return refreshTokenFn(oldRefreshToken)
 					.then((res) => {
-						let {
-							accessToken,
-							refreshToken
-						} = res.data.result;
-						storage.setAccessToken(accessToken);
-						storage.setRefreshToken(refreshToken);
+						if (res && res.data && res.data.result) {
+							let {
+								accessToken,
+								refreshToken
+							} = res.data.result;
+							storage.setAccessToken(accessToken);
+							storage.setRefreshToken(refreshToken);
 
-						response.header.accessToken = `${accessToken}`;
-						// token 刷新后将数组的方法重新执行
-						console.log('接口队列', requests, '新token', accessToken)
-						requests.forEach((cb) => cb(accessToken));
-						requests = []; // 重新请求完清空
-						return http.request(response.config);
+							response.header.accessToken = `${accessToken}`;
+							// token 刷新后将数组的方法重新执行
+							console.log('接口队列', requests, '新token', accessToken)
+							requests.forEach((cb) => cb(accessToken));
+							requests = []; // 重新请求完清空
+							return http.request(response.config);
+						} else {
+							throw new Error('Refresh token failed: invalid response structure');
+						}
 					})
 					.catch((err) => {
 						console.log('刷新token报错', oldRefreshToken, err)

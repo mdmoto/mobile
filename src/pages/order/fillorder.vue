@@ -1048,14 +1048,16 @@ page {
   bottom: 0;
   left: 0;
   width: 100%;
-  height: 100rpx;
-  overflow: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  height: calc(100rpx + env(safe-area-inset-bottom));
   line-height: 100rpx;
-  margin-bottom: 0px !important;
-  background: #fff;
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(10px);
   color: #333;
   display: flex;
   justify-content: space-between;
+  z-index: 100;
+  box-shadow: 0 -4rpx 12rpx rgba(0, 0, 0, 0.05);
 }
 
 .tabbar-right {

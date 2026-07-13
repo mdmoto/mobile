@@ -115,10 +115,13 @@ export async function resetPassword(params) {
 /**
  * 刷新token
  */
-export async function refreshTokenFn(refresh_token) {
+export async function refreshTokenFn(refreshToken) {
   return request({
-    url: `/passport/member/refresh/${refresh_token}`,
-    method: Method.GET,
+    url: `/passport/member/refresh`,
+    method: Method.POST,
+    params: {
+      refreshToken
+    }
   });
 }
 
